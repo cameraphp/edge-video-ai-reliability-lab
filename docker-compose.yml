@@ -1,0 +1,71 @@
+# Local RTSP recovery test. No ports are published, and the network has no route outside.
+# Run it with: bash scripts/rtsp_integration.sh
+name: evlab-rtsp
+
+x-hardening: &hardening
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [lab]
+
+services:
+  clip:
+    <<: *hardening
+    build: .
+    image: evlab:local
+    command: ["make-clip", "--camera", "B", "--out", "/clips/camera-b.mp4"]
+    volumes: ["clips:/clips"]
+
+  rtsp-server:
+    <<: *hardening
+    image: bluenviron/mediamtx:1.23.0
+
+  publisher:
+    <<: *hardening
+    image: bluenviron/mediamtx:1.23.0-ffmpeg
+    entrypoint: ["ffmpeg"]
+    command:
+      - -hide_banner
+      - -loglevel
+      - warning
+      - -re
+      - -stream_loop
+      - "-1"
+      - -i
+      - /clips/camera-b.mp4
+      - -an
+      - -c:v
+      - libx264
+      - -preset
+      - ultrafast
+      - -tune
+      - zerolatency
+      - -pix_fmt
+      - yuv420p
+      - -g
+      - "15"
+      - -f
+      - rtsp
+      - -rtsp_transport
+      - tcp
+      - rtsp://rtsp-server:8554/camera-b
+    # The server may still be starting when the publisher first connects.
+    restart: on-failure:10
+    volumes: ["clips:/clips:ro"]
+    depends_on:
+      clip: { condition: service_completed_successfully }
+      rtsp-server: { condition: service_started }
+
+  checker:
+    <<: *hardening
+    image: evlab:local
+    command: ["rtsp-check", "--url", "rtsp://rtsp-server:8554/camera-b", "--timeout", "120"]
+    depends_on:
+      clip: { condition: service_completed_successfully }
+      publisher: { condition: service_started }
+
+networks:
+  lab:
+    internal: true
+
+volumes:
+  clips:
