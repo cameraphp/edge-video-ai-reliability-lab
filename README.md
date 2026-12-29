@@ -1,5 +1,7 @@
 # Edge Video AI Reliability Lab
 
+[![CI](https://github.com/cameraphp/edge-video-ai-reliability-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/cameraphp/edge-video-ai-reliability-lab/actions/workflows/ci.yml)
+
 An independent lab, on synthetic data, showing how a two-camera video pipeline keeps track of objects when a camera drops out and processing falls behind.
 
 ![Four moments from the demo. Object G2 leaves camera A, is recognised in camera B, camera B disconnects, and after it returns the objects have new local IDs but the same global IDs.](docs/assets/handoff.jpg)
@@ -72,7 +74,7 @@ flowchart LR
 
 Yellow is synthetic input, green is working code, and dashed grey is [design only](docs/architecture.md).
 
-**RTSP status: verified locally in Docker on 2026-12-29.** The test reads a generated clip from a real RTSP server, stops the publisher, starts it again, and requires new frames to arrive. The server is a test container, not a camera.
+**RTSP status: verified on 2026-12-29**, locally in Docker and in [this CI run](https://github.com/cameraphp/edge-video-ai-reliability-lab/actions/runs/52632303583). The test reads a generated clip from a real RTSP server, stops the publisher, starts it again, and requires new frames to arrive. The server is a test container, not a camera.
 
 ## Backpressure, failure and recovery
 
