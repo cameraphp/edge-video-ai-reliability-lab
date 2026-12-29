@@ -126,3 +126,7 @@ The code is small, but the questions behind it come up in any multi-camera proje
 - Is it worse to merge two identities or to split one?
 - Can you explain afterwards why the system made a decision?
 - Which figures were measured on the target device, and which are assumptions?
+
+## License
+
+[MIT](LICENSE). Third-party dependencies keep their own licenses.
